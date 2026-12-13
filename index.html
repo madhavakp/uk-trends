@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UK trend explorer</title>
+<meta name="claude:search" content="A search tool for UK questions such as why immigration or inflation is so high. Typing a question draws a line chart of the official figures over time, and hovering over its rises and falls shows the news events that drove them. Covers migration, inflation, interest rates, house prices, unemployment, NHS waiting lists and energy bills. Like an annotated news-graphic timeline.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8eef5);--mute:light-dark(#566579,#9aabbf);--sky:light-dark(#4fb3e8,#123a5c);--skyink:light-dark(#10223a,#e8eef5);--acc:#ff7a1a;--line:light-dark(#10223a,#8fd0f5);--grid:light-dark(#e6ebf1,#1d2c40);--card:light-dark(#fff,#13233a);--up:light-dark(#c23a12,#ff9a5c);--down:light-dark(#0b6aa8,#7cc6f2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.08;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--sky);color:var(--skyink);padding:28px 0 26px}
+header h1{font-size:clamp(30px,5vw,48px)}
+header p{margin:6px 0 18px;max-width:60ch}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1 1 280px;font:inherit;font-size:17px;padding:12px 16px;min-height:50px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink)}
+button{font:inherit;font-weight:600;min-height:44px;border-radius:10px;cursor:pointer}
+form button{padding:0 22px;background:var(--ink);color:var(--bg);border:0;min-height:50px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{background:transparent;color:inherit;border:1.5px solid currentColor;padding:0 14px;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{padding:26px 0 40px}
+#q{color:var(--mute);margin:0 0 4px}
+#finding{font-size:clamp(24px,3.4vw,36px);max-width:26ch}
+.figs{display:flex;flex-wrap:wrap;gap:12px 36px;margin:18px 0 8px}
+.figs div{display:flex;flex-direction:column}
+.figs b{font:600 30px/1.1 Outfit,sans-serif}
+.figs span{color:var(--mute);font-size:14px}
+.figs .hot b{color:var(--acc)}
+.chartbox{position:relative;margin-top:8px}
+#lab{font-size:14px;color:var(--mute);margin:0}
+svg{display:block;width:100%;height:clamp(300px,48vh,460px);touch-action:pan-y}
+svg text{fill:var(--mute);font-size:12px;font-family:Inter,sans-serif}
+#tip{position:absolute;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--grid);box-shadow:0 8px 28px #0003;border-radius:12px;padding:12px 14px;width:min(320px,80vw);opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}
+#tip .v{font:600 22px/1.1 Outfit,sans-serif}
+#tip .d{color:var(--mute);font-size:13px}
+#tip .ev{margin-top:10px;padding-top:10px;border-top:1px solid var(--grid)}
+#tip .ev h3{font-size:17px;margin-bottom:4px}
+#tip .ev p{margin:0;font-size:14px;line-height:1.45}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:1px 8px;margin-bottom:6px}
+.tag.up{color:var(--up);border:1px solid var(--up)}.tag.down{color:var(--down);border:1px solid var(--down)}
+h2{font-size:24px;margin:34px 0 12px}
+#events{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}
+#events button{width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--grid);padding:12px 14px;font-weight:400;display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px}
+#events button:hover,#events button.on{border-color:var(--acc)}
+#events time{font:600 15px Outfit,sans-serif;color:var(--acc)}
+#events strong{display:block}
+#events small{color:var(--mute);font-size:14px;line-height:1.4;display:block}
+.src{color:var(--mute);font-size:14px;margin-top:26px;max-width:80ch}
+.src a{color:inherit}
+#none{display:none;border:2px dashed var(--grid);border-radius:14px;padding:22px}
+@media(prefers-reduced-motion:reduce){#tip{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Why is that happening in the UK?</h1>
+  <p>Ask a question about a UK trend. We'll chart the official numbers and show the events behind every rise and fall.</p>
+  <form id="f" role="search">
+    <input id="s" type="search" autocomplete="off" aria-label="Ask about a UK trend" placeholder="e.g. Why are immigration numbers in the UK so high?">
+    <button>Show the trend</button>
+  </form>
+  <div class="chips" id="chips"></div>
+</div></header>
+<main class="wrap">
+  <div id="none"><h2 style="margin-top:0">No dataset for that yet</h2><p>Try one of the topics above, or ask about migration, inflation, interest rates, house prices, jobs, NHS waiting lists or energy bills.</p></div>
+  <section id="res">
+    <p id="q"></p>
+    <h2 id="finding" style="margin:0"></h2>
+    <div class="figs" id="figs"></div>
+    <p id="lab"></p>
+    <div class="chartbox"><svg id="c" role="img"></svg><div id="tip" role="status"></div></div>
+    <h2>Key moments</h2>
+    <ul id="events"></ul>
+    <p class="src" id="src"></p>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
