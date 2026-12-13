@@ -22,7 +22,7 @@ Open the browser's DevTools (F12 → Console) – you'll use it a lot.
 | # | Lesson | Project code it uses |
 |---|---|---|
 | 1 | [Values, arrays & objects](01-values-arrays-objects.md) | `data.js` |
-| 2 | Functions & arrow functions | `t`, `fmtD`, `fmtV` in `app.js` |
+| 2 | [Functions & arrow functions](02-functions.md) | `t`, `fmtD`, `fmtV` in `app.js` |
 | 3 | Array methods: `map`, `filter`, `find`, `reduce` | `show()` – the key figures |
 | 4 | Strings & building a search | `match()` |
 | 5 | The DOM & events: changing the page | the form, the chips, `location.hash` |
