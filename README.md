@@ -25,3 +25,7 @@ Push another object onto `TOPICS` in `data.js`: `id`, `name`, `finding`, `keywor
   find turning points in the series and search news archives (e.g. Guardian Open Platform,
   BBC) for events around each turning point, returning them in the `events` format.
 - **Search ranking:** replace keyword matching with embeddings for fuzzier questions.
+
+## Learning
+New to JavaScript? [`learn/`](learn/README.md) is a step-by-step course that uses this
+project to teach JavaScript, then rebuilds it as a React Native phone app.
